@@ -2,8 +2,8 @@
 Contributors: taptree
 Tags: payments, checkout, woocommerce, credit card, payment gateway
 Requires at least: 6.0
-Tested up to: 7.1
-Stable tag: 2.1.4
+Tested up to: 7.2
+Stable tag: 2.1.5
 Requires PHP: 8.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -53,6 +53,12 @@ Buy Now Pay Later (BNPL)
 
 == Changelog ==
 
+= 2.1.5 =
+* Tested with WordPress 7.2.
+* No PHP warning on every page load when the settings form has not posted the refresh button.
+* No PHP 8.2 deprecation notice for the gateway's redirect flag.
+* The thank-you page says "Zahlung erfolgreich mit …" instead of the mixed-language "Payment erfolgreich mit …".
+
 = 2.1.4 =
 * Tested with WordPress 7.1 and WooCommerce 11.2.
 * Per-payment figures are now a configurable opt-in with an allow-list of units; none is enabled; the previous CO₂ display is retired.
@@ -65,6 +71,9 @@ Buy Now Pay Later (BNPL)
 * Support for tt_-prefixed API keys (v2 format) with backward-compat for existing tokens. Adds Sandbox environment detection.
 
 == Upgrade Notice ==
+
+= 2.1.5 =
+Maintenance release: removes a PHP warning on every page load and a PHP 8.2 deprecation notice; fixes the thank-you page wording. No settings change.
 
 = 2.1.4 =
 CO₂ figures in the checkout and on the thank-you page are retired. Per-payment figures are now an opt-in per payment method with an allow-list of units; none is enabled, so nothing is shown. The setting is off after the update.
