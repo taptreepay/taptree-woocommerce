@@ -65,6 +65,9 @@ class TapTreePaymentGateway extends WC_Payment_Gateway
 
     public $webhookSlug;
 
+    /** 'yes' when the method redirects the shopper to the hosted checkout, 'no' when it opens the payment window on the page. */
+    public $as_redirect;
+
     /** The 'show_impact' setting: 'yes' when the merchant opted in to the per-payment contribution. */
     protected $show_impact = 'no';
 
@@ -878,7 +881,7 @@ class TapTreePaymentGateway extends WC_Payment_Gateway
                 return sprintf(
                     /* translators: Placeholder 1: payment method, placeholder 2: project contribution text */
                     __(
-                        'Payment erfolgreich mit %1$s.<br/>%2$s',
+                        'Zahlung erfolgreich mit %1$s.<br/>%2$s',
                         'taptree-payments-for-woocommerce'
                     ),
                     $this->paymentService->getPaymentMethodDetails($payment),
@@ -889,7 +892,7 @@ class TapTreePaymentGateway extends WC_Payment_Gateway
             return sprintf(
                 /* translators: Placeholder 1: payment method */
                 __(
-                    'Payment erfolgreich mit %s.',
+                    'Zahlung erfolgreich mit %s.',
                     'taptree-payments-for-woocommerce'
                 ),
                 $this->paymentService->getPaymentMethodDetails($payment)
