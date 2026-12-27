@@ -23,7 +23,7 @@
     }
   },
   "require-dev": {
-    "wp-cli/wp-cli-bundle": "2.12.0"
+    "wp-cli/wp-cli-bundle": "3.0.1"
   },
   "autoload": {
     "psr-4": {
