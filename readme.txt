@@ -3,7 +3,7 @@ Contributors: taptree
 Tags: payments, checkout, woocommerce, credit card, payment gateway
 Requires at least: 6.0
 Tested up to: 7.2
-Stable tag: 2.1.5
+Stable tag: 2.1.6
 Requires PHP: 8.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -14,7 +14,7 @@ Accept cards, Apple Pay, PayPal and local payment methods in WooCommerce with th
 
 Connect your WooCommerce store to TapTree and accept cards, Apple Pay, PayPal, local payment methods and Buy Now Pay Later through one integration. Each payment method appears as its own option in your checkout once it is activated for your TapTree account.
 
-By default, payment opens in a secure TapTree popup window while your store stays open in the background. If the browser blocks the popup, the customer is redirected to TapTree's hosted checkout page instead. For each payment method you can also switch to a full redirect. Refunds can be issued directly from the WooCommerce order.
+By default, payment opens in a secure TapTree popup window while your store stays open in the background. If the browser blocks the popup or the popup does not respond, the customer is redirected to TapTree's hosted checkout page instead. For each payment method you can also switch to a full redirect. Refunds can be issued directly from the WooCommerce order.
 
 **TapTree's forest projects.** TapTree puts a fixed share of what it earns on payments into forest protection and reforestation. In the plugin, each payment method has a setting called “Projektbeitrag je Zahlung anzeigen” (show project contribution per payment). It is meant to add one line about these projects to your thank-you page. Since the rules for environmental claims changed in September 2026, TapTree is still working out how that line may be worded, so the setting is off and does nothing for now. Your customers never see CO₂ figures or any other number from the plugin. [Learn more](https://taptree.org/impact)
 
@@ -53,6 +53,11 @@ Buy Now Pay Later (BNPL)
 
 == Changelog ==
 
+= 2.1.6 =
+* The payment popup on computers works again. Since 2.1.4 it could stay on the loading screen because the plugin and the TapTree checkout used different versions of the popup library.
+* If the popup does not respond within a few seconds, it closes and the customer pays in the same window instead. No second order is created.
+* If the shop rejects the order, the popup closes and the message appears right away.
+
 = 2.1.5 =
 * Tested with WordPress 7.2.
 * No PHP warning on every page load when the settings form has not posted the refresh button.
@@ -71,6 +76,9 @@ Buy Now Pay Later (BNPL)
 * Support for tt_-prefixed API keys (v2 format) with backward-compat for existing tokens. Adds Sandbox environment detection.
 
 == Upgrade Notice ==
+
+= 2.1.6 =
+Fixes the payment popup on computers, which could stay on the loading screen since 2.1.4. Please update.
 
 = 2.1.5 =
 Maintenance release: removes a PHP warning on every page load and a PHP 8.2 deprecation notice; fixes the thank-you page wording. No settings change.

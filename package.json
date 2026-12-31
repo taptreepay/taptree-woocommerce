@@ -1,6 +1,6 @@
 {
   "name": "taptree-payments-for-woocommerce",
-  "version": "2.1.5",
+  "version": "2.1.6",
   "description": "TapTree Payments integration for WooCommerce",
   "main": "taptree-payments-for-woocommerce.php",
   "scripts": {
@@ -8,7 +8,7 @@
     "sync:version": "node scripts/release.js sync-version",
     "build": "npm run build:i18n && npm run build:webpack",
     "build:i18n": "./vendor/bin/wp i18n make-pot . languages/taptree-payments-for-woocommerce.pot --exclude=node_modules,vendor",
-    "build:webpack": "webpack --mode production",
+    "build:webpack": "webpack --mode production && node scripts/check-popup-protocol.js",
     "release": "npm run install && node scripts/release.js sync-version && npm run build && composer install --no-dev && node scripts/release.js build-zip",
     "dev": "webpack --mode development --watch"
   },
@@ -35,6 +35,6 @@
   "author": "Benjamin Behringer",
   "license": "GPL-3.0-only",
   "dependencies": {
-    "@krakenjs/zoid": "^10.5.0"
+    "@krakenjs/zoid": "10.6.1"
   }
 }

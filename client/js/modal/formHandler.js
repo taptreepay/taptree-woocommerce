@@ -5,10 +5,17 @@
  * Fallbacks:
  *   - Mobile → native form submit (redirect mode)
  *   - Popup blocked (PopupOpenError) → native form submit (redirect mode)
+ *   - Popup never reports ready → closed, this window goes to the created payment
  */
 
 import {CONTEXT} from '@krakenjs/zoid';
 import {POPUP_DIMENSIONS, TapTreeCheckout} from './taptreeCheckout.js';
+
+/**
+ * How long the popup may stay silent once the payment exists. It stays silent for good when shop
+ * and checkout bundle different post-robot versions, or when an extension blocks its messages.
+ */
+const POPUP_READY_TIMEOUT_MS = 6000;
 
 class FormHandler {
   /**
@@ -106,15 +113,54 @@ class FormHandler {
    * Renders the zoid popup component.
    * AJAX starts immediately (in parallel with popup opening), not after onReady.
    * When the child signals ready AND AJAX is done, the popup navigates.
+   * When it does not signal ready in time, the shopper pays in this window instead.
    */
   openZoidPopup($form) {
     return new Promise((resolve, reject) => {
       let paymentResolved = false;
+      let popupReady = false;
+      let readyTimer = null;
+
+      const failPayment = (err) => {
+        if (paymentResolved) return;
+        console.error('[TapTree] Could not create the payment:', err);
+        paymentResolved = true;
+        this.closePopup();
+        this.submitError(
+          this.config.i18n_checkout_error ||
+            'An error occurred during checkout.'
+        );
+        this.releaseUi($form);
+        reject(err);
+      };
+
+      // Reuses the payment that already exists, so no second order is created.
+      const payInThisWindow = (redirect) => {
+        if (paymentResolved) return;
+        paymentResolved = true;
+        this.closePopup();
+        window.location = redirect;
+        resolve();
+      };
 
       // Start AJAX immediately — runs in parallel with popup opening.
       // By the time the child page loads and calls onReady, AJAX may
       // already be done, making the navigate near-instant.
       const paymentPromise = this.createPaymentIntent($form);
+
+      // Handled here and not in onReady: a silent popup must not hide a rejected order either.
+      paymentPromise.then((result) => {
+        this.config.orderPayUrl = result.order_pay_url;
+        this.config.thankYouUrl = result.thank_you_url;
+        if (popupReady || paymentResolved) return;
+
+        readyTimer = setTimeout(() => {
+          // Closed by the shopper: waitForPopupClose releases the form.
+          if (!this.popupWindow || this.popupWindow.closed) return;
+          console.warn('[TapTree] Popup did not respond, falling back to redirect.');
+          payInThisWindow(result.redirect);
+        }, POPUP_READY_TIMEOUT_MS);
+      }, failPayment);
 
       // zoid calls window.open() synchronously inside render() to keep the
       // user-gesture context (required for popup-unblocking). We intercept
@@ -131,30 +177,20 @@ class FormHandler {
       try {
         const instance = TapTreeCheckout({
           onReady: (actions) => {
+            popupReady = true;
+            clearTimeout(readyTimer);
             // AJAX may already be done — navigate as soon as both are ready.
-            paymentPromise
-              .then((result) => {
-                this.config.orderPayUrl = result.order_pay_url;
-                this.config.thankYouUrl = result.thank_you_url;
-                // Returned, not fired and forgotten: navigate() settles through
-                // post-robot. Dropping it means a rejected navigation leaves the
-                // popup on the loading screen with no error reaching anyone.
-                return actions.navigate(result.redirect);
-              })
-              .catch((err) => {
+            paymentPromise.then((result) => {
+              // navigate() settles through post-robot: a rejected one would
+              // leave the popup on the loading screen.
+              Promise.resolve(actions.navigate(result.redirect)).catch((err) => {
                 console.error(
                   '[TapTree] Could not hand the payment to the popup:',
                   err
                 );
-                paymentResolved = true;
-                this.closePopup();
-                this.submitError(
-                  this.config.i18n_checkout_error ||
-                    'An error occurred during checkout.'
-                );
-                this.releaseUi($form);
-                reject(err);
+                payInThisWindow(result.redirect);
               });
+            });
           },
 
           onPaymentComplete: (redirectUrl) => {
@@ -203,6 +239,7 @@ class FormHandler {
         this.popupInstance = instance;
         instance.render('body', CONTEXT.POPUP).catch((err) => {
           if (err && err.message && err.message.indexOf('Popup') !== -1) {
+            paymentResolved = true; // The native submit takes over.
             reject(err);
           }
         });
@@ -251,6 +288,10 @@ class FormHandler {
         // Popup may already be closed
       }
       this.popupInstance = null;
+    }
+    // zoid closes through messages, which a silent popup never receives.
+    if (this.popupWindow && !this.popupWindow.closed) {
+      this.popupWindow.close();
     }
     this.popupWindow = null;
   }
